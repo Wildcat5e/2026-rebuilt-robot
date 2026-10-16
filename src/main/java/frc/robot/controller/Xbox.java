@@ -55,7 +55,7 @@ public class Xbox extends Controller {
 
     @Override
     Trigger seedFieldCentric() {
-        return controller.x();
+        return controller.b();
     }
 
     @Override
