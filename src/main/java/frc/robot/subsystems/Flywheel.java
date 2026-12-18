@@ -50,10 +50,10 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
         averageFlywheelSpeed = speedFilter.calculate(currentFlywheelSpeed);
     }
 
-    /** Sets both flywheel motors to the specified voltage (left voltage negated in constructor). */
+    /** Sets both flywheel motors to the specified voltage. */
     private void setFlywheelMotorVoltages(double volts) {
         leftFlywheelMotor.setVoltage(volts);
-        rightFlywheelMotor.setVoltage(volts);
+        rightFlywheelMotor.setVoltage(-volts);
     }
 
     /** Spins flywheel at specified velocity. */
