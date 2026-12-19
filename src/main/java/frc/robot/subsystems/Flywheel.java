@@ -4,8 +4,10 @@ import static frc.robot.utilities.TargetingUtils.*;
 import static frc.robot.utilities.FieldUtils.*;
 import static frc.robot.utilities.HardwareUtils.*;
 import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -17,8 +19,10 @@ import frc.robot.DashboardManager;
 
 public class Flywheel extends SubsystemBase implements SysIdCapable {
     private final Drivetrain drivetrain;
-    private final TalonFX leftFlywheelMotor = new TalonFX(21);
-    private final TalonFX rightFlywheelMotor = new TalonFX(20);
+    /** Leader motor, right side of robot when facing forward. */
+    private final TalonFX rightLeadMotor = new TalonFX(20);
+    /** Follower motor, left side of robot when facing forward. */
+    private final TalonFX leftFollowMotor = new TalonFX(21);
     // Old m/s based: ks: 0.025659, kv: 0.33677, ka: 0.040121
     final Slot0Configs feedforwardConfig = new Slot0Configs().withKS(0.033378).withKV(0.10787).withKA(0.014195);
 
@@ -31,15 +35,16 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
     private double calculatedVoltage = 0;
 
     private final SysIdRoutine routine =
-        SysIdCapable.createAngularRoutine(this, rightFlywheelMotor, this::setFlywheelMotorVoltages);
+        SysIdCapable.createAngularRoutine(this, rightLeadMotor, this::setFlywheelMotorVoltages);
 
     public Flywheel(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
-        setMotorInversion(InvertedValue.Clockwise_Positive, leftFlywheelMotor);
-        setMotorInversion(InvertedValue.CounterClockwise_Positive, rightFlywheelMotor);
-        applyGearRatio(1, leftFlywheelMotor, rightFlywheelMotor);
-        applyFeedforward(feedforwardConfig, leftFlywheelMotor, rightFlywheelMotor);
-        setNeutralMode(NeutralModeValue.Coast, leftFlywheelMotor, rightFlywheelMotor);
+        setMotorInversion(InvertedValue.Clockwise_Positive, leftFollowMotor);
+        setMotorInversion(InvertedValue.CounterClockwise_Positive, rightLeadMotor);
+        applyGearRatio(1, leftFollowMotor, rightLeadMotor);
+        applyFeedforward(feedforwardConfig, leftFollowMotor, rightLeadMotor);
+        setNeutralMode(NeutralModeValue.Coast, leftFollowMotor, rightLeadMotor);
+        leftFollowMotor.setControl(new Follower(rightLeadMotor.getDeviceID(), MotorAlignmentValue.Opposed));
         // @formatter:off
         DashboardManager.setupFlywheel(
             () -> currentFlywheelSpeed,
@@ -56,13 +61,12 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
 
     /** Sets both flywheel motors to the specified voltage. */
     private void setFlywheelMotorVoltages(double volts) {
-        leftFlywheelMotor.setVoltage(volts);
-        rightFlywheelMotor.setVoltage(volts);
+        rightLeadMotor.setVoltage(volts);
     }
 
     /** Spins flywheel at specified velocity. */
     public void setFlywheelVelocity(double targetFlywheelSpeed) {
-        setVelocity(this.targetFlywheelSpeed = targetFlywheelSpeed, leftFlywheelMotor, rightFlywheelMotor);
+        setVelocity(this.targetFlywheelSpeed = targetFlywheelSpeed, rightLeadMotor);
     }
 
     public void stopFlywheel() {
@@ -71,7 +75,7 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
 
     /** @return revolutions per second */
     public double getFlywheelSpeed() {
-        return rightFlywheelMotor.getVelocity().getValueAsDouble();
+        return rightLeadMotor.getVelocity().getValueAsDouble();
     }
 
     @Override
