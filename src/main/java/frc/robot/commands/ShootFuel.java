@@ -29,14 +29,14 @@ public class ShootFuel extends Command {
 
     @Override
     public void execute() {
-        if (!flywheelUpToSpeed && flywheel.isFlywheelUpToSpeed()) {
+        if (!flywheelUpToSpeed && flywheel.isUpToSpeed()) {
             System.out.println("FLYWHEEL UP TO SPEED");
             flywheelUpToSpeed = true;
         }
         if (inHome(drivetrain)) {
-            flywheel.hubRunFlywheel();
+            flywheel.runTowardsHub();
         } else {
-            flywheel.homeRunFlywheel();
+            flywheel.runTowardsHome();
         }
         if (flywheelUpToSpeed) {
             hopper.runHopper();
@@ -45,7 +45,7 @@ public class ShootFuel extends Command {
 
     @Override
     public void end(boolean interrupted) {
-        flywheel.stopFlywheel();
+        flywheel.stop();
         hopper.stopHopper();
         System.out.println("DONE SHOOTING");
     }

@@ -72,13 +72,13 @@ public class AimAtTarget extends Command {
         double cappedVelocity = Math.max(Math.min(totalVelocity, MAX_ANGULAR_SPEED), -MAX_ANGULAR_SPEED);
 
         applyRotation(cappedVelocity);
-        flywheel.setFlywheelVelocity(
+        flywheel.setVelocity(
             flywheelSpeedMap.get(getTargetDistance(drivetrain, target)) * flywheelSpeedMultiplier.getAsDouble());
     }
 
     @Override
     public void end(boolean interrupted) {
-        flywheel.stopFlywheel();
+        flywheel.stop();
         Controller.allowControllerRotation = true;
         // This is pretty important: Clear the override when the command ends
         PPHolonomicDriveController.clearRotationFeedbackOverride();

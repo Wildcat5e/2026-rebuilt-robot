@@ -71,7 +71,7 @@ public class Robot extends TimedRobot {
         NamedCommands.registerCommand("Run Flywheel", flywheel.tunableFlywheelSpeedCommand());
         NamedCommands.registerCommand("Run Hopper", hopper.runHopperCommand());
 
-        NamedCommands.registerCommand("Spin Flywheel", flywheel.hubRunFlywheelCommand());
+        NamedCommands.registerCommand("Spin Flywheel", flywheel.runTowardsHubCommand());
         NamedCommands.registerCommand("Raise Intake", intake.raiseArmFinalImplementation());
         NamedCommands.registerCommand("Drop Intake", intake.bumpExtenderDownNoLockAuto());
         NamedCommands.registerCommand("Run Intake", intake.spinIntakeMotors());

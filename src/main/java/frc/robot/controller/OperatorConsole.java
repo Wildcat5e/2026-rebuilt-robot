@@ -41,7 +41,7 @@ public class OperatorConsole {
         macropad.button(10).whileTrue(intake.reversePusher());
         macropad.button(11).whileTrue(hopper.reverseConveyor());
         macropad.button(12).whileTrue(hopper.reverseKicker());
-        macropad.button(13).whileTrue(flywheel.reverseFlywheel());
+        macropad.button(13).whileTrue(flywheel.fullReverse());
         macropad.button(17).onTrue(
             Commands.runOnce(() -> DashboardManager.incrementHomeFlywheelSpeedMultiplier(0.01)).ignoringDisable(true));
         macropad.button(18).onTrue(
