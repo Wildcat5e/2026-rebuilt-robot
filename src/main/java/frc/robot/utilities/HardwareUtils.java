@@ -50,8 +50,13 @@ public interface HardwareUtils {
     }
 
     static void applyFeedforward(Slot0Configs feedforwardConfig, TalonFX... motors) {
-        var config = new TalonFXConfiguration();
         for (var motor : motors) {
+            /**
+             * This variable has to be inside the loops since when we set config.Slot0 = feedforwardConfig we are
+             * working with references and having this config variable not limited to the loop scope results in failing
+             * to make the config changes to later motors in the loop.
+             */
+            var config = new TalonFXConfiguration();
             motor.getConfigurator().refresh(config);
             config.Slot0 = feedforwardConfig;
             motor.getConfigurator().apply(config);
