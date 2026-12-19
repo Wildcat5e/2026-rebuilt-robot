@@ -1,10 +1,9 @@
 package frc.robot.utilities;
 
-import com.ctre.phoenix6.configs.Slot0Configs;
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.*;
 
 /**
  * import static frc.robot.utilities.HardwareUtils.*;
@@ -18,48 +17,55 @@ public interface HardwareUtils {
      * @param motors The TalonFX motor(s) to configure.
      */
     static void applyGearRatio(double gearRatio, TalonFX... motors) {
-        var config = new TalonFXConfiguration();
         for (var motor : motors) {
-            motor.getConfigurator().refresh(config);
-            config.Feedback.SensorToMechanismRatio = gearRatio;
-            motor.getConfigurator().apply(config);
-        }
-    }
-
-    /** Sets the motor to Clockwise_Positive. Motor defaults to CounterClockwise_Positive. */
-    static void setMotorClockwisePositive(TalonFX... motors) {
-        var config = new TalonFXConfiguration();
-        for (var motor : motors) {
-            motor.getConfigurator().refresh(config);
-            config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-            motor.getConfigurator().apply(config);
+            var feedbackConfig = new FeedbackConfigs();
+            motor.getConfigurator().refresh(feedbackConfig);
+            feedbackConfig.SensorToMechanismRatio = gearRatio;
+            motor.getConfigurator().apply(feedbackConfig);
         }
     }
 
     /**
-     * Sets the motor to CounterClockwise_Positive. This is what the motor defaults to, so you should only use this if
-     * you are reverting {@link #setMotorClockwisePositive}.
+     * Sets the rotational direction of the motor used for all controls and readings. Motor defaults to
+     * CounterClockwise_Positive. Direction as seen from the front of the motor.
      */
-    static void setMotorCounterClockwisePositive(TalonFX... motors) {
-        var config = new TalonFXConfiguration();
+    static void setMotorInversion(InvertedValue direction, TalonFX... motors) {
         for (var motor : motors) {
-            motor.getConfigurator().refresh(config);
-            config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-            motor.getConfigurator().apply(config);
+            var motorOutputConfig = new MotorOutputConfigs();
+            motor.getConfigurator().refresh(motorOutputConfig);
+            motorOutputConfig.Inverted = direction;
+            motor.getConfigurator().apply(motorOutputConfig);
         }
     }
 
+    /** Calls {@link TalonFX#setNeutralMode(neutralMode)} on each motor. */
+    static void setNeutralMode(NeutralModeValue neutralMode, TalonFX... motors) {
+        for (var motor : motors) {
+            motor.setNeutralMode(neutralMode); // Code below is equivalent.
+            // var motorOutputConfig = new MotorOutputConfigs();
+            // motor.getConfigurator().refresh(motorOutputConfig);
+            // motorOutputConfig.NeutralMode = neutralMode;
+            // motor.getConfigurator().apply(motorOutputConfig);
+        }
+    }
+
+    /**
+     * Replaces all config in Slot0 with whatever Slot0 config you provide. This is basically only for configuring
+     * onboard feedforward/PID on the motor controllers.
+     */
     static void applyFeedforward(Slot0Configs feedforwardConfig, TalonFX... motors) {
         for (var motor : motors) {
-            /**
-             * This variable has to be inside the loops since when we set config.Slot0 = feedforwardConfig we are
-             * working with references and having this config variable not limited to the loop scope results in failing
-             * to make the config changes to later motors in the loop.
-             */
-            var config = new TalonFXConfiguration();
-            motor.getConfigurator().refresh(config);
-            config.Slot0 = feedforwardConfig;
-            motor.getConfigurator().apply(config);
+            // We're replacing the entirety of Slot0 so all we need to do is apply.
+            motor.getConfigurator().apply(feedforwardConfig);
+            // feedforwardConfig.clone(); // Should probably clone the object (shallow copy is fine).
+
+            // This variable has to be inside the loop since when we set config.Slot0 = feedforwardConfig we are
+            // working with references and having this config variable not limited to the loop scope results in failing
+            // to make the config changes to later motors in the loop due to resetting the value of feedforwardConfig.
+            // var config = new TalonFXConfiguration();
+            // motor.getConfigurator().refresh(config);
+            // config.Slot0 = feedforwardConfig;
+            // motor.getConfigurator().apply(feedforwardConfig);
         }
     }
 

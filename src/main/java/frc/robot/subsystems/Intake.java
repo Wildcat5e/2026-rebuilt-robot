@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import static frc.robot.utilities.HardwareUtils.*;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -49,15 +50,15 @@ public class Intake extends SubsystemBase implements SysIdCapable {
     //     SysIdCapable.createAngularRoutine(this, scooperMotor, scooperMotor::setVoltage);
 
     public Intake() {
-        setMotorCounterClockwisePositive(pusherMotor);
-        setMotorCounterClockwisePositive(scooperMotor);
+        setMotorInversion(InvertedValue.CounterClockwise_Positive, pusherMotor, scooperMotor);
         applyGearRatio(4, scooperMotor);
         applyGearRatio(1, pusherMotor);
         applyGearRatio(36, extenderMotor);
         applyFeedforward(pusherFFConfig, pusherMotor);
         applyFeedforward(scooperFFConfig, scooperMotor);
+        setNeutralMode(NeutralModeValue.Coast, pusherMotor, scooperMotor);
         extenderMotor.setPosition(EXTENDER_STOWED_POSITION);
-        extenderMotor.setNeutralMode(NeutralModeValue.Brake);
+        setNeutralMode(NeutralModeValue.Brake, extenderMotor);
         DashboardManager.setupIntake(this::getExtenderPosition, () -> scooperMotor.getVelocity().getValueAsDouble(),
             this::isScooperSpinning);
         DashboardManager.putScooperReverseTimers();
