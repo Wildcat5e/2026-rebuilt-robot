@@ -35,6 +35,7 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
 
     public Flywheel(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
+        resetMotorConfig(leftFlywheelMotor, rightFlywheelMotor);
         setMotorInversion(InvertedValue.Clockwise_Positive, leftFlywheelMotor);
         setMotorInversion(InvertedValue.CounterClockwise_Positive, rightFlywheelMotor);
         applyGearRatio(1, leftFlywheelMotor, rightFlywheelMotor);

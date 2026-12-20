@@ -50,6 +50,7 @@ public class Intake extends SubsystemBase implements SysIdCapable {
     //     SysIdCapable.createAngularRoutine(this, scooperMotor, scooperMotor::setVoltage);
 
     public Intake() {
+        // resetMotorConfig(scooperMotor, pusherMotor, extenderMotor); // need to check if either motor is inverted
         setMotorInversion(InvertedValue.CounterClockwise_Positive, pusherMotor, scooperMotor);
         applyGearRatio(4, scooperMotor);
         applyGearRatio(1, pusherMotor);

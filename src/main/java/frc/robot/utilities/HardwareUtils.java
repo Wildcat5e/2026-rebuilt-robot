@@ -9,6 +9,15 @@ import com.ctre.phoenix6.signals.*;
  * import static frc.robot.utilities.HardwareUtils.*;
  */
 public interface HardwareUtils {
+
+    /** Resets the motor config to factory default settings. */
+    static void resetMotorConfig(TalonFX... motors) {
+        for (var motor : motors) {
+            var config = new TalonFXConfiguration();
+            motor.getConfigurator().apply(config);
+        }
+    }
+
     /**
      * Applies a gear ratio to a TalonFX motor so that getPosition(), getVelocity(), etc., automatically return
      * mechanism rotations instead of motor revolutions.
