@@ -38,6 +38,7 @@ public class Hopper extends SubsystemBase implements SysIdCapable {
     // kA: 0.015944
 
     public Hopper() {
+        // resetMotorConfig(kickerMotor, conveyorMotor); // need to check if either motor is inverted
         applyGearRatio(4, conveyorMotor, kickerMotor);
         DashboardManager.setupHopper();
     }

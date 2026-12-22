@@ -5,6 +5,8 @@ import static frc.robot.utilities.FieldUtils.*;
 import static frc.robot.utilities.HardwareUtils.*;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -33,9 +35,12 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
 
     public Flywheel(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
-        setMotorClockwisePositive(leftFlywheelMotor);
+        resetMotorConfig(leftFlywheelMotor, rightFlywheelMotor);
+        setMotorInversion(InvertedValue.Clockwise_Positive, leftFlywheelMotor);
+        setMotorInversion(InvertedValue.CounterClockwise_Positive, rightFlywheelMotor);
         applyGearRatio(1, leftFlywheelMotor, rightFlywheelMotor);
         applyFeedforward(feedforwardConfig, leftFlywheelMotor, rightFlywheelMotor);
+        setNeutralMode(NeutralModeValue.Coast, leftFlywheelMotor, rightFlywheelMotor);
         // @formatter:off
         DashboardManager.setupFlywheel(
             () -> currentFlywheelSpeed,
@@ -50,7 +55,7 @@ public class Flywheel extends SubsystemBase implements SysIdCapable {
         averageFlywheelSpeed = speedFilter.calculate(currentFlywheelSpeed);
     }
 
-    /** Sets both flywheel motors to the specified voltage (left voltage negated in constructor). */
+    /** Sets both flywheel motors to the specified voltage. */
     private void setFlywheelMotorVoltages(double volts) {
         leftFlywheelMotor.setVoltage(volts);
         rightFlywheelMotor.setVoltage(volts);
